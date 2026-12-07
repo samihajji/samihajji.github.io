@@ -3,7 +3,7 @@ import Sheet from '../sheet/Sheet.astro';
 import Eyes from '../sketch/Eyes.astro';
 import { profile } from '../../data/profile';
 import { cvInfo } from '../../lib/paths';
-import { box, line, hatch, arrowHead, curve } from '../../lib/sketch';
+import { box, line, hatch, arrowHead, curve, loop } from '../../lib/sketch';
 
 interface Props {
   total: number;
@@ -33,7 +33,17 @@ const trace = [line([274, 140], [274, 418], 70, { bow: 2.4 })];
 const traceHead = arrowHead([274, 420], Math.PI / 2, 8, 72);
 const head = 'M92 113 C 90 62, 118 38, 154 38 C 190 38, 218 62, 216 113';
 const fingersL = 'M72 113 q5.5 -13 11 0 q5.5 -14 11 0 q5.5 -13 11 0';
-const fingersR = 'M203 113 q5.5 -13 11 0 q5.5 -14 11 0 q5.5 -13 11 0';
+// The bunny: two long ears on the head, a nose and whiskers above the box
+// edge, and a right paw that rises from behind the box to wave (scripts/eyes.ts).
+const earL = 'M134 46 C 116 26, 110 6, 122 4 C 134 2, 146 22, 148 40';
+const earR = 'M162 40 C 164 20, 178 2, 189 6 C 200 10, 190 30, 174 46';
+const earInL = 'M130 32 C 123 21, 121 12, 126 10';
+const earInR = 'M176 31 C 180 19, 185 12, 189 13';
+const nose = 'M149 99 L159 99 L154 105 Z';
+const whiskers = 'M143 103 L119 98 M143 106 L119 109 M165 103 L189 98 M165 106 L189 109';
+const pawArm = 'M223 160 C 223 128, 224 104, 226 90 M245 160 C 245 128, 244 104, 242 90';
+const paw = loop(234, 79, 12, 13, 91);
+const toes = 'M228 70 l0.5 6 M234 68 l0 7 M240 70 l-0.5 6';
 const noteArrow = curve([[338, 384], [322, 410], [296, 424]], 0.8);
 const noteHead = arrowHead([294, 425], Math.PI * 0.93, 8, 81);
 ---
@@ -80,20 +90,32 @@ const noteHead = arrowHead([294, 425], Math.PI * 0.93, 8, 81);
         class="sketch hero__svg"
         viewBox="0 0 430 470"
         role="img"
-        aria-label="A pair of eyes peering over a cutaway of a Kubernetes node, from the application at the top down to the Linux kernel at the bottom."
+        aria-label="A bunny with long ears peering over a cutaway of a Kubernetes node, from the application at the top down to the Linux kernel at the bottom, and now and then waving hello."
         data-eyes
         data-track="pointer"
       >
 
+        <path class="ink-soft draw" d={earL} pathLength="1" style="--d: 560ms; --dur: 420ms" />
+        <path class="ink-soft draw" d={earR} pathLength="1" style="--d: 600ms; --dur: 420ms" />
+        <path class="pencil draw" d={earInL} pathLength="1" style="--d: 980ms; --dur: 240ms" />
+        <path class="pencil draw" d={earInR} pathLength="1" style="--d: 1000ms; --dur: 240ms" />
         <path class="ink-soft draw" d={head} pathLength="1" style="--d: 650ms; --dur: 520ms" />
         <Eyes x={134} y={82} gap={40} delay={1050} />
+        <path class="nose appear" d={nose} style="--d: 1150ms" />
+        <path class="pencil appear" d={whiskers} style="--d: 1200ms" />
+
+        <g class="paw appear" data-paw style="--d: 960ms">
+          <path class="ink-soft" d={pawArm} />
+          <path class="ink-soft paw__pad" d={paw} />
+          <path class="pencil" d={toes} />
+        </g>
+        <text class="note hello" data-hello x="254" y="58" aria-hidden="true">hi!</text>
 
         <rect class="paper" x={X} y={Y} width={W} height={H} />
         {frameStrokes.map((d, i) => (
           <path class="ink draw" d={d} pathLength="1" style={`--d: ${i * 140}ms; --dur: 380ms`} />
         ))}
         <path class="ink-soft draw" d={fingersL} pathLength="1" style="--d: 900ms; --dur: 260ms" />
-        <path class="ink-soft draw" d={fingersR} pathLength="1" style="--d: 960ms; --dur: 260ms" />
 
         {dividers.map((d, i) => (
           <path class="pencil draw" d={d} pathLength="1" style={`--d: ${560 + i * 90}ms; --dur: 340ms`} />
@@ -209,6 +231,28 @@ const noteHead = arrowHead([294, 425], Math.PI * 0.93, 8, 81);
   /* the generic "paths are unfilled" rule above must not empty the eyes */
   .hero__svg :global(.eyes__white) {
     fill: var(--eye-white);
+  }
+
+  .hero__svg .nose {
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+
+  .hero__svg .paw__pad {
+    fill: var(--pad);
+  }
+
+  /* At rest the paw sits low, so only its top shows over the box edge like
+     the other hand's fingers; scripts/eyes.ts raises it to wave. */
+  .hero__svg .paw {
+    transform-box: view-box;
+    transform-origin: 234px 128px;
+    transform: translateY(30px);
+  }
+
+  .hero__svg .hello {
+    opacity: 0;
   }
 
   .hero__svg .paper {

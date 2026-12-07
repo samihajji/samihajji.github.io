@@ -1,8 +1,9 @@
 /**
  * The eyes: they blink at random intervals and, depending on data-track,
  * look toward the pointer inside their own section ("pointer") or toward the
- * link you hover or focus ("focus"). Nothing runs with reduced motion, while
- * the eyes are off-screen, or while the tab is hidden.
+ * link you hover or focus ("focus"). A sketch with a [data-paw] (the hero
+ * bunny) also waves hello every 5 to 10 seconds. Nothing runs with reduced
+ * motion, while the eyes are off-screen, or while the tab is hidden.
  */
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = window.matchMedia('(pointer: fine)');
@@ -27,6 +28,9 @@ function setup(svg: SVGSVGElement): void {
   let current: Vec = { ...REST };
   let raf = 0;
   let blinkTimer = 0;
+  let waveTimer = 0;
+  const paw = svg.querySelector<SVGGElement>('[data-paw]');
+  const hello = svg.querySelector<SVGTextElement>('[data-hello]');
 
   const render = () => {
     const t = `translate(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px)`;
@@ -85,10 +89,45 @@ function setup(svg: SVGSVGElement): void {
     }, 3200 + Math.random() * 5400);
   };
 
+  // The paw rises from behind the box, waves twice and settles back.
+  const wave = () => {
+    if (!paw || !visible || document.hidden || reduce.matches) return;
+    const down = 'translateY(30px) rotate(0deg)';
+    paw.animate(
+      [
+        { transform: down },
+        { transform: 'translateY(0px) rotate(-10deg)', offset: 0.22 },
+        { transform: 'translateY(0px) rotate(14deg)', offset: 0.38 },
+        { transform: 'translateY(0px) rotate(-12deg)', offset: 0.54 },
+        { transform: 'translateY(0px) rotate(12deg)', offset: 0.7 },
+        { transform: down },
+      ],
+      { duration: 1700, easing: 'ease-in-out' },
+    );
+    hello?.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], {
+      duration: 1700,
+      easing: 'ease-in-out',
+    });
+  };
+
+  const scheduleWave = () => {
+    if (!paw) return;
+    window.clearTimeout(waveTimer);
+    waveTimer = window.setTimeout(() => {
+      wave();
+      if (visible) scheduleWave();
+    }, 5000 + Math.random() * 5000);
+  };
+
   new IntersectionObserver(([entry]) => {
     visible = Boolean(entry?.isIntersecting);
-    if (visible) scheduleBlink();
-    else window.clearTimeout(blinkTimer);
+    if (visible) {
+      scheduleBlink();
+      scheduleWave();
+    } else {
+      window.clearTimeout(blinkTimer);
+      window.clearTimeout(waveTimer);
+    }
   }).observe(svg);
 
   if (mode === 'pointer') {
