@@ -29,8 +29,9 @@ export const milestones: Milestone[] = [
   { date: 'Aug 2026', label: 'Argo CD app-of-apps platform', state: 'done' },
   { date: 'Sep 2026', label: 'CKA preparation course completed', state: 'done' },
   { date: 'Nov 2026', label: 'Cilium and eBPF on private AKS', state: 'done' },
-  { date: 'Next', label: 'Platform cluster on AKS', state: 'now' },
-  { date: 'Later', label: 'Platform APIs, Crossplane', state: 'next' },
+  { date: 'Dec 2026', label: 'Azure platform: GitOps, identity, no secrets', state: 'done' },
+  { date: 'Now', label: 'Backstage on an on-prem platform', state: 'now' },
+  { date: 'Next', label: 'Every platform tool behind one portal', state: 'next' },
 ];
 
 export const chapters: Chapter[] = [
@@ -59,15 +60,21 @@ export const chapters: Chapter[] = [
     state: 'done',
   },
   {
+    name: 'Azure platform engineering',
+    period: 'Nov – Dec 2026',
+    text: 'Cilium and eBPF underneath first, then a full AKS platform: a Terraform-to-Argo CD handover, Gateway API, one Entra identity per workload from ASO, and managed data services with no secrets anywhere.',
+    state: 'done',
+  },
+  {
     name: 'Current direction',
     period: 'Now',
-    text: 'Azure platform engineering, Cilium and eBPF, workload identity and OpenTelemetry. Preparing for the CKA exam, which I haven’t taken yet.',
+    text: 'An on-prem internal developer platform: Proxmox for the machines, Tekton for CI, Zot as the registry, Kyverno for policy and Keycloak for identity. Backstage is the centre: first a service catalog, then software templates for everyday operational tasks on Kubernetes. Preparing for the CKA exam, which I haven’t taken yet.',
     state: 'now',
   },
   {
-    name: 'Still exploring',
-    period: 'Later',
-    text: 'Platform APIs, Crossplane and deeper cloud-native networking.',
+    name: 'Where it is heading',
+    period: 'Next',
+    text: 'One front door instead of a UI per tool: every platform tool integrated into Backstage, with sign-in through Keycloak OIDC and access managed by RBAC.',
     state: 'next',
   },
 ];
