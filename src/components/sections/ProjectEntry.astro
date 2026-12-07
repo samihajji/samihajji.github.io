@@ -3,7 +3,6 @@ import type { CollectionEntry } from 'astro:content';
 import TitleBlock from '../sheet/TitleBlock.astro';
 import Correction from '../sketch/Correction.astro';
 import CiliumDiagram from '../diagrams/CiliumDiagram.astro';
-import GitopsDiagram from '../diagrams/GitopsDiagram.astro';
 import AwsDiagram from '../diagrams/AwsDiagram.astro';
 import AzurePlatformDiagram from '../diagrams/AzurePlatformDiagram.astro';
 
@@ -34,7 +33,6 @@ const diagramId = `diagram-${slug}`;
 
   <div class="project__diagram">
     {p.diagram === 'cilium' && <CiliumDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
-    {p.diagram === 'gitops' && <GitopsDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
     {p.diagram === 'aws' && <AwsDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
     {p.diagram === 'azure-platform' && <AzurePlatformDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
   </div>

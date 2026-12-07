@@ -8,7 +8,6 @@
 
 export const sources = {
   internship: { label: 'Internship', href: '#log-internship' },
-  gitops: { label: 'GitOps platform', href: '#project-gitops-platform' },
   aws: { label: 'AWS image processor', href: '#project-aws-image-processor' },
   cilium: { label: 'Cilium on AKS', href: '#project-cilium-aks' },
   azure: { label: 'Azure platform', href: '#project-azure-platform' },
@@ -38,19 +37,19 @@ export const skills: PartGroup[] = [
         name: 'Kubernetes operations',
         detail:
           'Multi-node clusters; troubleshooting kubelet, container, storage, DNS and control-plane failures; cordon/drain, taints, affinity.',
-        where: ['internship', 'gitops', 'cilium'],
+        where: ['internship', 'cilium'],
       },
       {
         name: 'Helm',
         detail:
           'Writing reusable charts with helpers and per-environment values; auditing third-party charts with helm show values.',
-        where: ['internship', 'gitops', 'cilium'],
+        where: ['internship', 'cilium'],
       },
       {
         name: 'Gateway API, Envoy Gateway',
         detail:
           'Shared Gateways with HTTPS listeners, HTTPRoutes and TLS terminated at the Gateway, on Envoy Gateway and on Cilium’s own Gateway API controller.',
-        where: ['internship', 'gitops', 'azure'],
+        where: ['internship', 'azure'],
       },
       {
         name: 'Cilium, eBPF, Hubble',
@@ -99,13 +98,13 @@ export const skills: PartGroup[] = [
         name: 'TLS, PKI, cert-manager',
         detail:
           'Certificate issuance from an internal CA, and Let’s Encrypt wildcards through DNS-01 on Azure DNS; ClusterIssuers, certificates for Gateway listeners.',
-        where: ['internship', 'gitops', 'azure'],
+        where: ['internship', 'azure'],
       },
       {
         name: 'Secrets and identity',
         detail:
           'Sealed Secrets in Git, GitHub OIDC federation to AWS and Azure, Entra Workload ID with identities managed by Azure Service Operator, ABAC-constrained role delegation.',
-        where: ['internship', 'gitops', 'aws', 'cilium', 'azure'],
+        where: ['internship', 'aws', 'cilium', 'azure'],
       },
     ],
   },
@@ -116,13 +115,13 @@ export const skills: PartGroup[] = [
         name: 'Argo CD',
         detail:
           'App-of-apps, sync waves, pruning and self-heal, ignoreDifferences, Server-Side Apply, adopting a Terraform install and managing itself.',
-        where: ['internship', 'gitops', 'azure'],
+        where: ['internship', 'azure'],
       },
       {
         name: 'GitHub Actions',
         detail:
           'Artifact-driven pipelines, path-filtered build matrices, OIDC to the cloud, SHA-tagged images, cross-repository promotion by commit, Helm lint, render and schema checks.',
-        where: ['gitops', 'aws', 'azure'],
+        where: ['aws', 'azure'],
       },
       {
         name: 'Policy and security scanning',
@@ -137,7 +136,7 @@ export const skills: PartGroup[] = [
       {
         name: 'Prometheus, Grafana',
         detail: 'kube-prometheus-stack delivered by Argo CD, sized after Grafana was OOM-killed.',
-        where: ['internship', 'gitops'],
+        where: ['internship'],
       },
       {
         name: 'Hubble',
@@ -188,13 +187,13 @@ export const skills: PartGroup[] = [
       {
         name: 'Bash, HCL, YAML',
         detail: 'Day-to-day automation, Terraform and Kubernetes configuration.',
-        where: ['aws', 'gitops', 'cilium'],
+        where: ['aws', 'cilium'],
       },
       {
         name: 'Python, TypeScript, Go',
         detail:
           'A Python Lambda image handler, a TypeScript webhook pipeline (API, worker, migrations), and Entra token authentication added to Go and .NET services.',
-        where: ['aws', 'gitops', 'azure'],
+        where: ['aws', 'azure'],
       },
     ],
   },

@@ -27,7 +27,7 @@ export const profile = {
   lede:
     'I build and troubleshoot cloud-native platforms, with a focus on Kubernetes, GitOps, cloud infrastructure and identity. I enjoy understanding systems from application behavior down to Linux, networking and the control plane, and I’m now building the developer portal that sits on top of them.',
   description:
-    'Sami Hajji, DevOps and platform engineer in Nablus, Palestine. Kubernetes, GitOps, Terraform, Azure and AWS, with case studies on a secretless AKS platform, Cilium and eBPF networking, Argo CD delivery and secure AWS infrastructure.',
+    'Sami Hajji, DevOps and platform engineer in Nablus, Palestine. Kubernetes, GitOps, Terraform, Azure and AWS, with case studies on a secretless AKS platform, Cilium and eBPF networking, and secure AWS infrastructure.',
 } as const;
 
 export type Profile = typeof profile;

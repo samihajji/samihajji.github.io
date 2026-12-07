@@ -22,7 +22,7 @@ const projects = defineCollection({
     objective: z.string(),
     built: z.array(z.string()).min(1),
     /** Which hand-drawn diagram to show (see src/components/diagrams/). */
-    diagram: z.enum(['cilium', 'gitops', 'aws', 'azure-platform']),
+    diagram: z.enum(['cilium', 'aws', 'azure-platform']),
     diagramCaption: z.string(),
     /** Numbered callouts ("balloons") on the diagram; ids must match the diagram's parts. */
     callouts: z.array(z.object({ id: z.string(), label: z.string(), text: z.string() })),
