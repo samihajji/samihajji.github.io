@@ -36,7 +36,7 @@ const diagramId = `diagram-${slug}`;
     {p.diagram === 'cilium' && <CiliumDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
     {p.diagram === 'gitops' && <GitopsDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
     {p.diagram === 'aws' && <AwsDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
-    {p.diagram === 'azure-platform' && <AzurePlatformDiagram id={diagramId} caption={p.diagramCaption} />}
+    {p.diagram === 'azure-platform' && <AzurePlatformDiagram id={diagramId} caption={p.diagramCaption} callouts={p.callouts} />}
   </div>
 
   <div class="project__body">

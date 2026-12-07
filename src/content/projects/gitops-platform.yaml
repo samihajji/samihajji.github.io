@@ -1,7 +1,7 @@
 # Source: github.com/samihajji/webhook-task-pipeline-dl (git history 2026-06-29 to 2026-09-01),
 # platform/argo-phase/**, .github/workflows/{ci,helm-ci}.yaml.
 title: GitOps-managed Kubernetes platform
-order: 2
+order: 3
 status: complete
 period: June – September 2026
 repository: samihajji/webhook-task-pipeline-dl

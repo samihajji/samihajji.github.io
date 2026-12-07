@@ -2,7 +2,7 @@
 # modules/frontend/*.tf, modules/backend/*.tf, infra/global/iam.tf, the workflows in app and infra,
 # and the owner's own architecture diagram.
 title: Secure image processor on AWS, delivered through GitOps
-order: 3
+order: 4
 status: complete
 period: December 2025 – January 2026
 repository: image-processor-demo, 3 repositories

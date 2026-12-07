@@ -1,52 +1,122 @@
-# Source: github.com/samihajji/azure-aks-platform README ("What's next: Phase 2"),
-# docs/architecture/README.md and docs/astronomy-shop/. Phase 2 has not started; everything here
-# is a design or an open decision, and is presented as such.
-title: Azure cloud-native platform, Phase 2
-order: 4
-status: planned
-period: Next, after the Cilium sandbox
+# Source: github.com/samihajji/azure-aks-platform: README (Phase 2), docs/platform/README.md,
+# docs/decisions/0001-0006, terraform/environments/platform/, argocd/, .github/workflows/.
+# Built, verified on 2026-12-04, and destroyed the same night; every claim is in that repository.
+title: Azure platform on AKS, with no secrets anywhere
+order: 1
+status: complete
+period: November – December 2026
 repository: samihajji/azure-aks-platform
-role: Sole engineer. The design and the workload analysis are written. The cluster isn't built yet.
+role: Sole engineer. I designed, built, verified, documented and then destroyed it. The code redeploys it.
 summary: >-
-  A long-lived AKS cluster on Azure CNI Powered by Cilium, delivered by Argo CD, running the
-  OpenTelemetry Astronomy Shop, with its dependencies moving to managed Azure services.
+  A private AKS platform on upstream Cilium, handed from Terraform to Argo CD, running the
+  OpenTelemetry Astronomy Shop on managed Azure Redis, PostgreSQL and Event Hubs, where every
+  workload authenticates with its own Entra identity and nothing holds a password.
 objective: >-
-  Turn what the sandbox taught me into a platform: Terraform owns Azure, Argo CD owns everything in
-  the cluster after a documented handover, and workloads authenticate with identity instead of
-  passwords where their client libraries support it.
+  Turn what the Cilium sandbox taught me into a real platform: Terraform owns Azure, Argo CD owns
+  the cluster after a clean handover, and people, pipelines and workloads all authenticate with
+  identity instead of passwords, keys or connection strings.
 built:
-  - The Terraform remote-state backend and the jumpbox module, both already used by the sandbox.
-  - A workload analysis of the Astronomy Shop (every service, its interfaces, dependencies and configuration) written from its source code at a pinned commit.
-  - A decision record that separates approved choices from open questions.
+  - >-
+    Provisioned a private AKS cluster on Bring Your Own CNI with upstream Cilium 1.20.5: kube-proxy
+    replaced by eBPF, WireGuard between nodes, Hubble. The only way to the API is Azure Bastion's
+    native-client tunnel, and every Terraform change is a reviewed, saved plan.
+  - >-
+    Installed Cilium, Argo CD and the root Application once from a separate Terraform root, let Argo
+    CD adopt them from the same values files, then released them with removed { destroy = false }:
+    an empty bootstrap state, with nothing reinstalled.
+  - >-
+    Served ingress from Cilium's own Gateway API controller with TLS at the Gateway, a Let's Encrypt
+    wildcard from cert-manager's DNS-01 solver on Azure DNS, and records written by ExternalDNS.
+    The public route serves the storefront only.
+  - >-
+    Gave every workload its own Entra identity from Git with Azure Service Operator: the identity,
+    its federated credential and only the access it needs. ASO's own permissions are limited by
+    ABAC conditions to the roles Terraform lists.
+  - >-
+    Changed the shop's services in .NET and Go to authenticate to Managed Redis, PostgreSQL and
+    Kafka on Event Hubs with Entra tokens, opt-in by environment variable, with new unit tests.
+  - >-
+    Built secretless delivery: path-filtered GitHub Actions, an OIDC login to an identity that can
+    only push images, SHA-tagged images, and promotion as a reviewed Git commit that Argo CD syncs.
+  - >-
+    Verified it end to end (traces landing on the managed hosts, real orders in PostgreSQL), then
+    tore it down in ownership order and inventoried the subscription.
 diagram: azure-platform
-diagramCaption: Pencil only. Nothing on this sheet is built yet, and the dotted line is the planned handover.
-callouts: []
+diagramCaption: The platform as it ran on 2026-12-04. Requests come in from the top, delivery comes in from the bottom.
+callouts:
+  - id: handover
+    label: Installed once, then handed over
+    text: Terraform installs Cilium, Argo CD and the root Application once. Argo CD adopts them from the same values files, and Terraform lets go without deleting anything.
+  - id: access
+    label: Bastion is the only way in
+    text: No public API server. Azure Bastion's native-client tunnel, with Entra ID and Azure RBAC, is the only path to it.
+  - id: gateway
+    label: Cilium is the ingress
+    text: Cilium implements Gateway API as its own controller, and TLS ends in its Envoy. The feature-flag UI, load generator, Jaeger and Grafana redirect home, and operators reach them privately.
+  - id: dns
+    label: Certificates and records
+    text: cert-manager solves DNS-01 in Azure DNS for a Let's Encrypt wildcard, and ExternalDNS writes A records from HTTPRoutes, each with its own workload identity.
+  - id: identity
+    label: One identity per workload
+    text: ASO creates each Entra identity, federated credential and role from Git. Pods exchange their ServiceAccount token, and ASO's own identity is the only one Terraform creates.
+  - id: data
+    label: Managed and private
+    text: Managed Redis and Event Hubs behind private endpoints, PostgreSQL inside the VNet. Access keys, SAS and passwords are switched off.
+  - id: ci
+    label: Secretless delivery
+    text: GitHub Actions pushes SHA-tagged images with OIDC as an identity that can only push. The kubelet pulls them with AcrPull.
 decisions:
-  - title: Terraform owns Azure, Argo CD owns the cluster
+  - title: Upstream Cilium again, not AKS-managed
     text: >-
-      Terraform creates resource groups, networking, AKS, identities, federated credentials, data
-      services and DNS zones, plus the initial Argo CD install. After that, Argo CD manages itself and
-      everything inside the cluster.
-  - title: Open, not decided
+      The sandbox showed what upstream Cilium gives on BYOCNI: FQDN and L7 policy, Hubble and
+      WireGuard, without the separately billed ACNS add-on. So the platform kept it.
+  - title: Cilium Gateway API instead of Application Gateway for Containers
     text: >-
-      Whether Application Gateway for Containers is managed by the ALB Controller or by Terraform,
-      whether ACNS observability justifies its cost, and whether each Kafka client works against the
-      Event Hubs endpoint.
+      AGC sends traffic straight to pod IPs and supports Azure CNI only, so it can't reach pods that
+      live in a BYOCNI overlay. Cilium's own Gateway API implementation can.
+  - title: Two Terraform roots
+    text: >-
+      Configuring Kubernetes providers from a cluster created in the same apply is fragile, and a
+      private API can't be planned from CI. The Azure root stays plannable; the Day-0 root ends empty.
+  - title: A release per service, from the same chart
+    text: >-
+      The shop's chart puts every component on one ServiceAccount, which would mean one identity
+      holding every service's access. Separate releases give each service its own.
+  - title: General Purpose PostgreSQL as a fallback
+    text: >-
+      Sweden Central refused the smallest PostgreSQL sizes that night, even zone by zone. I started
+      on General Purpose, with a scale-down in place once capacity returns.
 learned:
-  - Don't assume a capability seen in the sandbox exists on AKS-managed Cilium, or the other way round. Check each one against the documentation.
+  - Adoption is a no-op only if both tools render the same manifests. Terraform's Helm provider and Argo CD rendered one Cilium flag differently.
+  - Read the real token. GitHub issued ID-based OIDC subjects, and the documented repo:owner/name form was rejected.
+  - Removing an in-cluster dependency isn't only disabling it. Upstream init containers were still waiting for it.
+  - Quota and SKU listings don't promise capacity.
+  - Teardown follows ownership. Whatever a controller created, it deletes, before the cluster goes.
 caveats:
-  - None of the Phase 2 components is implemented yet.
+  - It ran for one day and was then destroyed to stop costs. Redeploying from scratch hasn't been exercised end to end yet.
+  - Platform network policies weren't written before the teardown, and the Terraform drift check is documented but inactive.
+  - Nothing was benchmarked, so no performance claims are made.
 stack:
-  - AKS (Azure CNI Powered by Cilium)
+  - Terraform (azurerm, AzAPI)
+  - AKS (private, BYOCNI)
+  - Cilium 1.20.5
+  - Gateway API
   - Argo CD
-  - Gateway API on Application Gateway for Containers
+  - Azure Service Operator
+  - Entra Workload ID
   - cert-manager
   - ExternalDNS
-  - Microsoft Entra Workload ID
+  - Azure Bastion
   - Azure Managed Redis
-  - Event Hubs
   - PostgreSQL Flexible Server
+  - Event Hubs (Kafka)
+  - GitHub Actions and ACR
   - OpenTelemetry
+  - .NET and Go
 links:
-  - label: Roadmap and design
-    href: https://github.com/samihajji/azure-aks-platform#whats-next-phase-2
+  - label: Repository
+    href: https://github.com/samihajji/azure-aks-platform
+  - label: How the platform is built
+    href: https://github.com/samihajji/azure-aks-platform/tree/main/docs/platform
+  - label: Platform Terraform and runbook
+    href: https://github.com/samihajji/azure-aks-platform/tree/main/terraform/environments/platform

@@ -1,62 +1,139 @@
 ---
 /**
- * Phase 2 of azure-aks-platform: planned, not built. Drawn entirely in
- * dashed pencil to keep that visible. Content from the repository README's
- * ownership boundary and Phase 2 table.
+ * Phase 2 of azure-aks-platform, as it ran on 2026-12-04: Terraform's one-off
+ * Day-0 install handed to Argo CD, Bastion-only API access, Cilium as CNI and
+ * Gateway API ingress, cert-manager and ExternalDNS on Azure DNS, one Entra
+ * identity per workload from ASO, the managed data services, and secretless
+ * delivery. Every element is in the repository's README and docs/platform/.
  */
 import DiagramFigure from './DiagramFigure.astro';
-import { box, curve, arrowHead, wavyVertical } from '../../lib/sketch';
+import { box, line, arrow, curve, arrowHead } from '../../lib/sketch';
 
 interface Props {
   id: string;
   caption: string;
+  callouts: { id: string; label: string; text: string }[];
 }
-const { id, caption } = Astro.props;
+const { id, caption, callouts } = Astro.props;
 
-const W = 600, H = 340;
-const left = [
-  'Resource groups, VNet, DNS zones',
-  'AKS: Azure CNI Powered by Cilium',
-  'Identities, federated credentials',
-  'Redis, Event Hubs, PostgreSQL',
-  'Remote state, initial Argo CD',
-];
-const right = [
-  'Argo CD, managing itself',
-  'Gateway API on AGC, cert-manager',
-  'ExternalDNS, network policies',
-  'The Astronomy Shop workload',
-  'OpenTelemetry observability',
-];
-const rowY = (i: number) => 52 + i * 52;
-const handover = curve([[282, 274], [300, 180], [318, 74]], 0.8);
+const W = 600, H = 450;
+const positions = {
+  handover: [24, 82],
+  access: [590, 74],
+  gateway: [164, 196],
+  dns: [386, 86],
+  identity: [70, 312],
+  data: [590, 138],
+  ci: [160, 370],
+} as const;
+
+const b = (x: number, y: number, w: number, h: number, s: number) => box(x, y, w, h, s, { overshoot: 2.5, bow: 1 });
+const hl = (x1: number, x2: number, y: number) => line([x1, y], [x2, y], 99, { bow: 1.5 });
+const handover = curve([[70, 62], [56, 96], [88, 122]], 0.7);
+const bastion = curve([[535, 62], [522, 104], [442, 130]], 0.7);
 ---
 <DiagramFigure
   id={id}
   width={W}
   height={H}
-  title="Planned design, not yet built: on the left, what Terraform will own (resource groups, network and DNS zones; AKS on Azure CNI Powered by Cilium; identities and federated credentials; managed Redis, Event Hubs and PostgreSQL; remote state and the initial Argo CD install). On the right, what Argo CD will own after the handover (itself; Gateway API on Application Gateway for Containers and cert-manager; ExternalDNS and network policies; the Astronomy Shop; OpenTelemetry)."
+  title="Diagram of the Azure platform: Terraform installs once and hands over to Argo CD inside a private AKS cluster; an admin reaches the API only through Azure Bastion; users reach a Cilium Gateway that routes to the Astronomy Shop; cert-manager and ExternalDNS write to Azure DNS; ASO creates one Entra identity per workload; the shop authenticates to Managed Redis, PostgreSQL and Event Hubs with Entra tokens; GitHub Actions pushes images to ACR, which the cluster pulls."
   caption={caption}
-  callouts={[]}
-  positions={{}}
-  wide
+  callouts={callouts}
+  positions={positions}
 >
-  <text class="t-hand" x="16" y="32">Terraform owns</text>
-  <text class="t-hand" x="324" y="32">Argo CD owns, after the handover</text>
-  <path class="pencil-dash" d={wavyVertical(300, 44, 330, 1.4, 5)} />
+  <!-- highlighter layer (under everything) -->
+  <g data-part="handover"><path class="hl" d={hl(20, 150, 94)} pathLength="1" stroke-width="58" /></g>
+  <g data-part="access"><path class="hl" d={hl(396, 584, 40)} pathLength="1" stroke-width="40" /></g>
+  <g data-part="gateway"><path class="hl" d={hl(172, 298, 175)} pathLength="1" stroke-width="104" /></g>
+  <g data-part="dns">
+    <path class="hl" d={hl(284, 376, 40)} pathLength="1" stroke-width="40" />
+    <path class="hl" d={hl(318, 426, 150)} pathLength="1" stroke-width="52" />
+  </g>
+  <g data-part="identity">
+    <path class="hl" d={hl(34, 150, 248)} pathLength="1" stroke-width="52" />
+    <path class="hl" d={hl(34, 150, 396)} pathLength="1" stroke-width="40" />
+  </g>
+  <g data-part="data"><path class="hl" d={hl(460, 582, 226)} pathLength="1" stroke-width="150" /></g>
+  <g data-part="ci"><path class="hl" d={hl(172, 422, 396)} pathLength="1" stroke-width="40" /></g>
 
-  {left.map((t, i) => (
-    <>
-      <path class="pencil-dash" d={box(16, rowY(i), 268, 40, 10 + i, { overshoot: 2, bow: 0.8 })} />
-      <text class="t-pencil" x="28" y={rowY(i) + 25} style="font-size: 14.5px">{t}</text>
-    </>
-  ))}
-  {right.map((t, i) => (
-    <>
-      <path class="pencil-dash" d={box(316, rowY(i), 268, 40, 30 + i, { overshoot: 2, bow: 0.8 })} />
-      <text class="t-pencil" x="328" y={rowY(i) + 25} style="font-size: 14.5px">{t}</text>
-    </>
-  ))}
-  <path class="pencil" d={handover} />
-  <path class="pencil" d={arrowHead([318, 74], -1.2, 8, 51)} />
+  <!-- top: Terraform, users, Azure DNS, admin and Bastion -->
+  <path class="ink" d={b(16, 20, 112, 40, 1)} />
+  <text x="30" y="45">Terraform</text>
+  <path class="ink-dash" d={handover} />
+  <path class="ink" d={arrowHead([88, 122], 0.9, 7, 2)} />
+  <text class="t-hand" x="96" y="76">installs once,</text>
+  <text class="t-hand" x="96" y="96">hands over</text>
+
+  <text x="196" y="44">users</text>
+  <path class="ink-thin" d={arrow([235, 54], [235, 122], 3, { head: 7 })} />
+  <text class="t-small" x="243" y="92">HTTPS</text>
+
+  <path class="ink" d={b(282, 20, 96, 40, 5)} />
+  <text x="291" y="45">Azure DNS</text>
+
+  <path class="pencil" d={b(394, 20, 72, 40, 7)} />
+  <text x="408" y="45">admin</text>
+  <path class="ink-thin" d={arrow([468, 40], [482, 40], 8, { head: 6 })} />
+  <path class="ink" d={b(486, 20, 98, 40, 9)} />
+  <text x="506" y="45">Bastion</text>
+  <path class="ink-dash" d={bastion} />
+  <path class="ink" d={arrowHead([442, 130], 2.85, 7, 10)} />
+
+  <!-- the cluster -->
+  <path class="ink" d={b(16, 108, 420, 232, 11)} />
+  <text class="t-hand" x="124" y="330">AKS: private, BYOCNI, Cilium + WireGuard</text>
+
+  <path class="ink" d={b(32, 124, 120, 52, 13)} />
+  <text x="58" y="155">Argo CD</text>
+  <text class="t-small" x="40" y="196">syncs from Git</text>
+
+  <path class="ink" d={b(170, 124, 130, 52, 15)} />
+  <text x="208" y="146">Cilium</text>
+  <text x="188" y="166">Gateway API</text>
+
+  <path class="ink" d={b(316, 124, 110, 52, 17)} />
+  <text x="326" y="146" style="font-size: 13.5px">cert-manager</text>
+  <text x="330" y="166" style="font-size: 13.5px">ExternalDNS</text>
+  <path class="ink-thin" d={arrow([330, 122], [330, 64], 18, { head: 7 })} />
+
+  <path class="ink-thin" d={arrow([235, 178], [235, 220], 19, { head: 7 })} />
+  <text class="t-small" x="243" y="203">storefront only</text>
+
+  <path class="ink" d={b(32, 222, 120, 52, 21)} />
+  <text x="76" y="246">ASO</text>
+  <text class="t-small" x="66" y="265">from Git</text>
+
+  <path class="ink" d={b(170, 222, 130, 52, 23)} />
+  <text x="196" y="244">Astronomy</text>
+  <text x="217" y="264">Shop</text>
+
+  <!-- managed data services -->
+  <text class="t-hand" x="462" y="140">managed, private</text>
+  <path class="ink-thin" d={arrow([302, 248], [446, 248], 25, { head: 7 })} />
+  <text class="t-small" x="322" y="240">Entra tokens</text>
+  <path class="ink-thin" d={line([450, 170], [450, 282], 26, { bow: 0.5 })} />
+  <path class="ink-thin" d={arrow([450, 170], [456, 170], 27, { head: 5 })} />
+  <path class="ink-thin" d={arrow([450, 226], [456, 226], 28, { head: 5 })} />
+  <path class="ink-thin" d={arrow([450, 282], [456, 282], 29, { head: 5 })} />
+  <path class="ink" d={b(458, 150, 126, 40, 31)} />
+  <text x="468" y="175">Managed Redis</text>
+  <path class="ink" d={b(458, 206, 126, 40, 33)} />
+  <text x="480" y="231">PostgreSQL</text>
+  <path class="ink" d={b(458, 262, 126, 40, 35)} />
+  <text x="480" y="287">Event Hubs</text>
+
+  <!-- bottom: identities and delivery -->
+  <path class="ink-thin" d={arrow([92, 276], [92, 374], 37, { head: 7 })} />
+  <text class="t-small" x="100" y="312">one per workload</text>
+  <path class="ink" d={b(32, 376, 120, 40, 39)} />
+  <text x="60" y="401">Entra ID</text>
+
+  <path class="ink" d={b(170, 376, 150, 40, 41)} />
+  <text x="182" y="401">GitHub Actions</text>
+  <text class="t-small" x="178" y="436">OIDC, can only push</text>
+  <path class="ink-thin" d={arrow([322, 396], [340, 396], 43, { head: 6 })} />
+  <path class="ink" d={b(344, 376, 80, 40, 45)} />
+  <text x="370" y="401">ACR</text>
+  <path class="ink-thin" d={arrow([384, 374], [384, 344], 47, { head: 7 })} />
+  <text class="t-small" x="392" y="362">pull</text>
 </DiagramFigure>

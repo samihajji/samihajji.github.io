@@ -1,7 +1,7 @@
 # Source: github.com/samihajji/azure-aks-platform (Phase 1), README, docs/cilium/README.md,
 # terraform/environments/cilium-sandbox/*.tf. Every claim below is in that public repository.
 title: Cilium and eBPF on a private AKS cluster
-order: 1
+order: 2
 status: complete
 period: November 2026
 repository: samihajji/azure-aks-platform
@@ -10,8 +10,8 @@ summary: >-
   A disposable private AKS cluster created with no network plugin at all, so I could install and
   operate upstream Cilium myself and see what a managed CNI does underneath.
 objective: >-
-  My Azure platform will run on AKS-managed Cilium. Before relying on a managed CNI, I wanted to
-  know how it really works: how pods get networking, how traffic crosses nodes, how Services work
+  My Azure platform was going to run on AKS-managed Cilium. Before relying on a managed CNI, I wanted
+  to know how it really works: how pods get networking, how traffic crosses nodes, how Services work
   with and without kube-proxy, and how policy is enforced.
 built:
   - >-
@@ -76,8 +76,9 @@ decisions:
       exactly, checked with az vm list-skus and list-usage, under a monthly budget alert.
   - title: Destroy it when the notes are done
     text: >-
-      The sandbox was torn down once the findings were written up. Only the state backend remains,
-      and the platform cluster will start fresh.
+      The sandbox was torn down once the findings were written up. Only the state backend remained,
+      and the platform cluster started fresh. What the sandbox showed kept the platform on upstream
+      Cilium instead of the managed one.
 learned:
   - Cross-node traffic is VXLAN between node IPs, and the VNI carries the sender's identity. Same-node traffic isn't encapsulated.
   - Even with kubeProxyReplacement=false, Cilium translated pod-to-ClusterIP traffic in eBPF. The matching kube-proxy iptables rule counted 0 packets.

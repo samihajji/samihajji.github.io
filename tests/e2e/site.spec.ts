@@ -200,7 +200,10 @@ test('content guardrails: no claims the sources do not support', async ({ page }
   const text = await page.locator('body').innerText();
   expect(text).not.toMatch(/CKA[- ]certified|certified kubernetes administrator(?! \(CKA\) preparation)/i);
   expect(text).toMatch(/haven’t taken the CKA exam yet/);
-  expect(text).not.toMatch(/\bCAPZ\b|Azure Service Operator|\bASO\b/);
+  // CAPZ is out of the Azure repository's scope. ASO is in scope since 2026-11-29 and built in Phase 2.
+  expect(text).not.toMatch(/\bCAPZ\b/);
+  // The internal developer platform is being learned, not built: it may only appear as learning.
+  expect(text).not.toMatch(/built (a |an |the )?Backstage|Backstage (portal|platform) (is|was) (built|live|running)/i);
   expect(text).not.toMatch(/live demo/i);
   expect(text).not.toMatch(/\d+\s?%\s*(proficien|skill)/i);
   // the source CV must never be published
